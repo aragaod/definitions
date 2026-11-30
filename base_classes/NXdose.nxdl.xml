@@ -31,12 +31,18 @@
 	<symbols>
 		<doc>Symbolic array dimensions</doc>
 		<symbol name="n_points"><doc>Number of points in the dose trajectory series</doc></symbol>
-		<symbol name="n_resolutions"><doc>Number of resolution shells for relative diffraction efficiency</doc></symbol>
 	</symbols>
 
 	<doc>
 		Absorbed radiation dose and radiation damage modeling on the sample.
-		Applicable across macromolecular crystallography (MX), BioSAXS, cryo-tomography, and serial imaging.
+		Applicable across macromolecular crystallography (MX), BioSAXS, cryo-tomography,
+		serial imaging and electron microscopy.
+
+		This base class holds the quantities common to these techniques. Quantities
+		specific to one technique are added where the group is used in that technique's
+		application definition: for example, the diffraction-weighted dose and relative
+		diffraction efficiency of macromolecular crystallography are defined in the
+		``dose`` group of :ref:`NXmx`.
 	</doc>
 
 	<field name="average_absorbed_dose" type="NX_FLOAT" units="NX_ANY">
@@ -71,15 +77,21 @@
 		<doc>
 			The dose at which radiation damage becomes significant (typically in Gy or MGy).
 
-			In macromolecular crystallography this may be a general experimental limit such
-			as the Garman limit (30 MGy for cryo-cooled crystals) or the Henderson limit
-			(20 MGy). In BioSAXS it may be the onset of radiation-induced aggregation. It
-			may also be a value determined for this specimen by analysis of an earlier
-			measurement, which is generally not available while the measurement being
-			described is still running.
+			This may be a general limit from the literature, for example the Henderson
+			limit of 20 MGy, a dose predicted from electron diffraction studies to halve
+			the diffracted intensity of a cryo-cooled protein crystal. In BioSAXS it may be
+			the onset of radiation-induced aggregation. It may also be a value determined
+			for this specimen by analysis of an earlier measurement, which is generally not
+			available while the measurement being described is still running. Application
+			definitions may give technique-specific guidance.
 
 			Distinct from ``dose_target``, which records the ceiling a measurement was
 			planned against rather than where damage is expected.
+
+			Not to be confused with the "Dose Threshold" column in the summary output of
+			RADDOSE-3D. That value is a property of the calculated dose distribution (the
+			dose at the boundary of the region absorbing 95% of the energy), typically well
+			below any damage limit, and should not be written here.
 		</doc>
 	</field>
 
@@ -121,46 +133,10 @@
 		</dimensions>
 	</field>
 
-	<field name="diffraction_weighted_dose" type="NX_FLOAT" units="NX_ANY">
-		<doc>
-			Diffraction-weighted dose (DWD) for the whole wedge (typically in Gy or MGy).
-			Weights local absorbed dose by where diffraction actually originates.
-		</doc>
-	</field>
-
-	<field name="diffraction_weighted_dose_series" type="NX_FLOAT" units="NX_ANY">
-		<doc>Accumulated diffraction-weighted dose trajectory per image or rotation step.</doc>
-		<dimensions rank="1">
-			<dim index="1" value="n_points"/>
-		</dimensions>
-	</field>
-
 	<field name="angle" type="NX_FLOAT" units="NX_ANGLE">
 		<doc>Goniometer rotation angle corresponding to each trajectory point.</doc>
 		<dimensions rank="1">
 			<dim index="1" value="n_points"/>
-		</dimensions>
-	</field>
-
-	<field name="relative_diffraction_efficiency" type="NX_FLOAT" units="NX_UNITLESS">
-		<doc>
-			Predicted survival fraction of diffraction intensity (0.0 to 1.0) as a function
-			of trajectory point and resolution shell.
-		</doc>
-		<dimensions rank="2">
-			<dim index="1" value="n_points"/>
-			<dim index="2" value="n_resolutions"/>
-		</dimensions>
-	</field>
-
-	<field name="resolution" type="NX_FLOAT" units="NX_LENGTH">
-		<doc>
-			Resolution shells corresponding to the columns of
-			``relative_diffraction_efficiency``, given as d-spacing
-			(e.g. [1.0, 2.0, 3.0, 4.0] Angstroms).
-		</doc>
-		<dimensions rank="1">
-			<dim index="1" value="n_resolutions"/>
 		</dimensions>
 	</field>
 
